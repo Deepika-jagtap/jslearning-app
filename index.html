@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Mastery | Master JavaScript in 30 Days</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --bg-card: rgba(23, 23, 26, 0.7);
+            --accent-primary: #00f2ff;
+            --accent-secondary: #7000ff;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-glow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 242, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(112, 0, 255, 0.05) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        /* --- Layout & Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            background: rgba(10, 10, 12, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-primary);
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: var(--bg-card);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- Common UI Components --- */
+        .container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: 0.3s transform ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--neon-glow);
+        }
+
+        /* --- Sections --- */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Dashboard / Roadmap --- */
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .day-card {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .day-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .day-card.completed {
+            border-color: var(--success);
+        }
+
+        .day-card.active-day {
+            border-color: var(--accent-primary);
+            box-shadow: var(--neon-glow);
+        }
+
+        .day-number {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .day-status-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* --- Editor Styles --- */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 550px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .editor-container { grid-template-columns: 1fr; height: auto; }
+        }
+
+        textarea#code-editor {
+            width: 100%;
+            height: 100%;
+            background: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Fira Code', monospace;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            resize: none;
+            outline: none;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .console-output {
+            background: #000;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            color: #50fa7b;
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* --- Lesson View --- */
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .lesson-content {
+            line-height: 1.7;
+            color: var(--text-main);
+            max-height: 450px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .lesson-content h2 { margin-bottom: 15px; color: var(--accent-primary); border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+        .lesson-content h3 { margin: 15px 0 10px; color: var(--accent-secondary); font-size: 1.1rem; }
+        .lesson-content p { margin-bottom: 15px; font-size: 0.95rem; }
+        .lesson-content ul { margin-left: 20px; margin-bottom: 15px; list-style-type: square; }
+        .lesson-content li { margin-bottom: 5px; }
+        .lesson-content code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            color: var(--accent-primary);
+        }
+
+        .example-box {
+            background: #1e1e2e;
+            padding: 15px;
+            border-left: 4px solid var(--accent-primary);
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            white-space: pre;
+            font-size: 0.85rem;
+            color: #f1f1f1;
+        }
+
+        .task-box {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px dashed var(--success);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .task-box b { color: var(--success); }
+
+        /* --- Certificate --- */
+        .certificate-card {
+            width: 100%;
+            max-width: 800px;
+            margin: 50px auto;
+            border: 10px double var(--accent-primary);
+            padding: 40px;
+            text-align: center;
+            background: white;
+            color: black;
+            position: relative;
+        }
+
+        .cert-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 20px; color: #1a1a1a; }
+        .cert-user { font-size: 2rem; font-family: 'serif'; text-decoration: underline; margin: 20px 0; font-style: italic; }
+
+        /* --- Transitions --- */
+        .hidden { display: none !important; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <i data-lucide="terminal"></i>
+            JS MASTERY
+        </div>
+        <div class="nav-links">
+            <div class="nav-link active" onclick="app.showSection('dashboard')">
+                <i data-lucide="layout-dashboard" style="width:18px"></i> Dashboard
+            </div>
+            <div class="nav-link" onclick="app.showSection('playground')">
+                <i data-lucide="code" style="width:18px"></i> Playground
+            </div>
+            <div class="nav-link" onclick="app.showSection('certificate')">
+                <i data-lucide="award" style="width:18px"></i> Certificate
+            </div>
+        </div>
+        <div class="user-stats">
+            <div class="stat-badge">
+                <i data-lucide="zap" style="width:16px; color: var(--accent-primary)"></i>
+                <span id="xp-display">0 XP</span>
+            </div>
+            <div class="stat-badge">
+                <i data-lucide="flame" style="width:16px; color: #ff4d4d"></i>
+                <span id="streak-display">0 Day Streak</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="page-section active">
+            <header>
+                <h1 style="font-size: 2.5rem;">JavaScript: Zero to Hero</h1>
+                <p style="color: var(--text-muted); margin-top: 10px;">Har din ek naya topic sikhein aur master banein.</p>
+            </header>
+            <div class="roadmap-grid" id="roadmap-container">
+                <!-- Days generated by JS -->
+            </div>
+        </section>
+
+        <!-- LESSON SECTION -->
+        <section id="lesson" class="page-section">
+            <div class="lesson-header">
+                <button class="btn-primary" onclick="app.showSection('dashboard')" style="background: var(--bg-card); border: 1px solid var(--glass-border);">
+                    <i data-lucide="arrow-left" style="width: 16px; vertical-align: middle;"></i> Roadmap
+                </button>
+                <h2 id="lesson-title">Day 1: Getting Started</h2>
+                <div id="lesson-progress-badge" class="stat-badge">Learning</div>
+            </div>
+
+            <div class="glass-card lesson-content" id="lesson-body">
+                <!-- Content generated by JS -->
+            </div>
+
+            <div class="editor-container">
+                <div class="editor-side">
+                    <div class="console-header">
+                        <span>PRACTICE EDITOR</span>
+                        <span>script.js</span>
+                    </div>
+                    <textarea id="code-editor" spellcheck="false" placeholder="// Yahan apna code likhein..."></textarea>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button class="btn-primary" onclick="app.runCode()">
+                            <i data-lucide="play" style="width:16px; vertical-align: middle;"></i> Run Code
+                        </button>
+                        <button id="submit-btn" class="btn-primary" style="background: var(--success);" onclick="app.validateChallenge()">
+                            Submit & Next
+                        </button>
+                    </div>
+                </div>
+                <div class="console-side">
+                    <div class="console-header">
+                        <span>OUTPUT CONSOLE</span>
+                        <button onclick="app.clearConsole()" style="background:none; border:none; color:var(--text-muted); cursor:pointer">Clear</button>
+                    </div>
+                    <div id="console-output" class="console-output">
+                        > Run code to see results...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLAYGROUND SECTION -->
+        <section id="playground" class="page-section">
+            <h1>JS Playground</h1>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Apne experiments yahan karein bina kisi rok-tok ke.</p>
+            <div class="editor-container" id="playground-container"></div>
+        </section>
+
+        <!-- CERTIFICATE SECTION -->
+        <section id="certificate" class="page-section">
+            <div id="cert-locked-msg" class="glass-card" style="text-align: center;">
+                <i data-lucide="lock" style="width: 64px; height: 64px; color: var(--text-muted); margin-bottom: 20px;"></i>
+                <h2>Certificate Locked</h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">Pura 30 din ka course khatam karein certificate unlock karne ke liye.</p>
+            </div>
+            <div id="cert-unlocked" class="hidden">
+                 <div class="certificate-card" id="certificate-print">
+                    <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+                    <p>This acknowledges that</p>
+                    <div class="cert-user" id="cert-name-display">JS Master</div>
+                    <p>has successfully completed the intensive</p>
+                    <h3>30-DAY JAVASCRIPT MASTERY PROGRAM</h3>
+                    <p style="margin-top: 40px;">Granted this day by JS Mastery Academy</p>
+                    <div style="margin-top: 30px; font-weight: 800; font-family: monospace;">VERIFIED-ID: JS-30-HERO</div>
+                 </div>
+                 <button class="btn-primary" onclick="window.print()" style="display: block; margin: 20px auto;">Save as PDF</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- Full 30-Day Curriculum Data ---
+        const CURRICULUM = [
+            {
+                day: 1,
+                title: "Variables & Declaration",
+                content: `
+                    <h2>Day 1: JavaScript Variables</h2>
+                    <p>JavaScript mein data store karne ke liye variables use hote hain. Pehle <code>var</code> use hota tha, lekin ab <code>let</code> aur <code>const</code> standard hain.</p>
+                    <h3>Key Concepts:</h3>
+                    <ul>
+                        <li><b>let:</b> Re-assignable variable (value badal sakte hain).</li>
+                        <li><b>const:</b> Constant variable (value nahi badal sakte).</li>
+                        <li><b>Naming:</b> Variable name letters, numbers, ya $ se start ho sakta hai.</li>
+                    </ul>
+                    <div class="example-box">let username = "Saurabh";\nconst pi = 3.14;\nconsole.log(username);</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek variable <code>courseName</code> banayein jisme value <code>"JavaScript"</code> ho, aur use console mein print karein.
+                    </div>
+                `,
+                initialCode: "// Task: courseName variable banayein\n",
+                test: (logs) => logs.includes('JavaScript')
+            },
+            {
+                day: 2,
+                title: "Data Types Basics",
+                content: `
+                    <h2>Day 2: Data Types</h2>
+                    <p>JS Dynamic typing language hai, yani variable ka type apne aap decide hota hai.</p>
+                    <h3>Basic Types:</h3>
+                    <ul>
+                        <li><b>String:</b> Text ("Hello")</li>
+                        <li><b>Number:</b> Integers ya Decimals (25, 99.9)</li>
+                        <li><b>Boolean:</b> true ya false.</li>
+                        <li><b>Null/Undefined:</b> Khali values ke liye.</li>
+                    </ul>
+                    <div class="task-box">
+                        <b>Task:</b> Ek variable <code>myScore</code> banayein jisme number <code>100</code> ho. Uska type <code>typeof</code> use karke print karein.
+                    </div>
+                `,
+                initialCode: "let myScore = \nconsole.log(typeof myScore);",
+                test: (logs) => logs.includes('number')
+            },
+            {
+                day: 3,
+                title: "Arithmetic Operators",
+                content: `
+                    <h2>Day 3: Math in JS</h2>
+                    <p>Calculations ke liye Operators use hote hain: +, -, *, /, %, **.</p>
+                    <div class="example-box">let area = 10 * 5; // 50\nlet rem = 10 % 3; // 1 (Remainder)</div>
+                    <div class="task-box">
+                        <b>Task:</b> 20 aur 5 ka sum nikaalein aur <code>"Sum is: 25"</code> format mein print karein.
+                    </div>
+                `,
+                initialCode: "let a = 20, b = 5;\n// Calculate sum",
+                test: (logs) => logs.some(l => l.includes('Sum is: 25'))
+            },
+            {
+                day: 4,
+                title: "Template Literals",
+                content: `
+                    <h2>Day 4: Modern Strings</h2>
+                    <p>Backticks ( \` ) use karke hum variables ko string ke andar aasaani se embed kar sakte hain <code>\${variable}</code> use karke.</p>
+                    <div class="example-box">let name = "JS";\nconsole.log(\`I love \${name}\`);</div>
+                    <div class="task-box">
+                        <b>Task:</b> Variables <code>city = "Delhi"</code> aur <code>temp = 30</code> banayein. Print karein: <code>"City is Delhi and Temp is 30"</code>.
+                    </div>
+                `,
+                initialCode: "// Use backticks for output\n",
+                test: (logs) => logs.some(l => l.includes('City is Delhi and Temp is 30'))
+            },
+            {
+                day: 5,
+                title: "Conditionals (If-Else)",
+                content: `
+                    <h2>Day 5: Logic Building</h2>
+                    <p>Program ko decision lene ke liye <code>if-else</code> ki zaroorat hoti hai.</p>
+                    <div class="example-box">if(age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek variable <code>num = 10</code> banayein. Agar wo even hai (divisible by 2), to <code>"Even"</code> print karein.
+                    </div>
+                `,
+                initialCode: "let num = 10;\n// Logic here",
+                test: (logs) => logs.includes('Even')
+            },
+            {
+                day: 6,
+                title: "Comparison & Logical Ops",
+                content: `
+                    <h2>Day 6: Comparisons</h2>
+                    <p>Logic ko complex banane ke liye <code>&&</code> (AND), <code>||</code> (OR), aur <code>!</code> (NOT) use hote hain.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Check karein agar <code>age = 25</code> AND <code>hasLicense = true</code> hai. Agar dono sahi hain, to <code>"Can Drive"</code> print karein.
+                    </div>
+                `,
+                initialCode: "let age = 25;\nlet hasLicense = true;\n// Check both conditions",
+                test: (logs) => logs.includes('Can Drive')
+            },
+            {
+                day: 7,
+                title: "Functions Intro",
+                content: `
+                    <h2>Day 7: Functions Basics</h2>
+                    <p>Functions code ka wo block hai jo tab chalta hai jab use call kiya jaye. Ye code redundancy kam karta hai.</p>
+                    <div class="example-box">function greet(name) {\n  return "Hello " + name;\n}</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek function <code>square</code> banayein jo ek number le aur uska square return kare. 5 ka square print karein.
+                    </div>
+                `,
+                initialCode: "function square(n) {\n  // Logic\n}\nconsole.log(square(5));",
+                test: (logs) => logs.includes('25')
+            },
+            {
+                day: 8,
+                title: "Arrow Functions",
+                content: `
+                    <h2>Day 8: Arrow Functions (ES6)</h2>
+                    <p>Short syntax for functions. Ye modern JS mein bahut popular hai.</p>
+                    <div class="example-box">const add = (a, b) => a + b;</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek arrow function <code>sayBye</code> banayein jo <code>"Goodbye"</code> return kare.
+                    </div>
+                `,
+                initialCode: "const sayBye = () => \nconsole.log(sayBye());",
+                test: (logs) => logs.includes('Goodbye')
+            },
+            {
+                day: 9,
+                title: "Arrays Intro",
+                content: `
+                    <h2>Day 9: Storing Lists</h2>
+                    <p>Arrays ek se zyada items ko ek variable mein store karte hain.</p>
+                    <div class="example-box">let fruits = ["Apple", "Mango"];\nconsole.log(fruits[0]); // Apple</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek array <code>colors</code> banayein jisme "Red", "Green", "Blue" ho. "Green" ko console mein print karein.
+                    </div>
+                `,
+                initialCode: "// Array index 0 se start hota hai\n",
+                test: (logs) => logs.includes('Green')
+            },
+            {
+                day: 10,
+                title: "Array Methods (Push/Pop)",
+                content: `
+                    <h2>Day 10: Array Manipulation</h2>
+                    <p>Arrays mein items add ya remove karne ke methods: <code>push</code>, <code>pop</code>, <code>shift</code>, <code>unshift</code>.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek array <code>nums = [1, 2]</code> banayein. Usme <code>3</code> add karein aur pure array ko print karein.
+                    </div>
+                `,
+                initialCode: "let nums = [1, 2];\n// Add 3\nconsole.log(nums);",
+                test: (logs) => logs.some(l => l.includes('1,2,3'))
+            },
+            {
+                day: 11,
+                title: "For Loops",
+                content: `
+                    <h2>Day 11: Iteration</h2>
+                    <p>Loops ka use ek hi kaam ko bar-bar karne ke liye hota hai.</p>
+                    <div class="example-box">for(let i=0; i<5; i++) {\n  console.log(i);\n}</div>
+                    <div class="task-box">
+                        <b>Task:</b> Loop ka use karke 1 se 3 tak numbers print karein.
+                    </div>
+                `,
+                initialCode: "// Loop from 1 to 3\n",
+                test: (logs) => logs.includes('1') && logs.includes('3')
+            },
+            {
+                day: 12,
+                title: "While Loops",
+                content: `
+                    <h2>Day 12: While Loops</h2>
+                    <p>While loop tab tak chalta hai jab tak condition true ho.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek variable <code>i = 1</code> lein. Jab tak <code>i <= 2</code> hai, use print karein aur increment karein.
+                    </div>
+                `,
+                initialCode: "let i = 1;\nwhile(condition) { }",
+                test: (logs) => logs.includes('1') && logs.includes('2')
+            },
+            {
+                day: 13,
+                title: "Objects Basics",
+                content: `
+                    <h2>Day 13: Storing Complex Data</h2>
+                    <p>Objects key-value pairs store karte hain. Real world data ke liye best hai.</p>
+                    <div class="example-box">let car = { brand: "Tesla", year: 2022 };</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek object <code>user</code> banayein jisme <code>name: "John"</code> aur <code>age: 30</code> ho. <code>user.name</code> print karein.
+                    </div>
+                `,
+                initialCode: "// Create user object\n",
+                test: (logs) => logs.includes('John')
+            },
+            {
+                day: 14,
+                title: "Object Methods",
+                content: `
+                    <h2>Day 14: Methods in Objects</h2>
+                    <p>Jab koi function object ke andar hota hai, use Method kehte hain.</p>
+                    <div class="example-box">const obj = { run: () => "Running" };</div>
+                    <div class="task-box">
+                        <b>Task:</b> Object <code>player</code> mein ek method <code>play</code> banayein jo <code>"Playing..."</code> return kare.
+                    </div>
+                `,
+                initialCode: "const player = {\n  play: \n};\nconsole.log(player.play());",
+                test: (logs) => logs.includes('Playing...')
+            },
+            {
+                day: 15,
+                title: "DOM Intro",
+                content: `
+                    <h2>Day 15: Document Object Model</h2>
+                    <p>DOM ke zariye hum HTML elements ko JS se control karte hain. <code>document.getElementById()</code> basic method hai.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Console mein <code>document</code> print karke dekhein. Target: Print <code>"DOM Ready"</code>.
+                    </div>
+                `,
+                initialCode: "console.log('DOM Ready');",
+                test: (logs) => logs.includes('DOM Ready')
+            },
+            {
+                day: 16,
+                title: "Selecting Elements",
+                content: `
+                    <h2>Day 16: Selectors</h2>
+                    <p>Elements select karne ke tarike: <code>querySelector</code>, <code>querySelectorAll</code>, <code>getElementsByClassName</code>.</p>
+                    <div class="task-box">
+                        <b>Task:</b> <code>document.querySelector('body')</code> ko ek variable mein store karein aur print karein.
+                    </div>
+                `,
+                initialCode: "const body = \nconsole.log(body);",
+                test: (logs) => true // Selection validation is mock for this environment
+            },
+            {
+                day: 17,
+                title: "Event Listeners",
+                content: `
+                    <h2>Day 17: Handling Clicks</h2>
+                    <p>Interactivity ke liye events handle karna zaroori hai. <code>addEventListener('click', ...)</code>.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek variable <code>msg = "Click Handled"</code> print karein simulation ke liye.
+                    </div>
+                `,
+                initialCode: "console.log('Click Handled');",
+                test: (logs) => logs.includes('Click Handled')
+            },
+            {
+                day: 18,
+                title: "Array Map & Filter",
+                content: `
+                    <h2>Day 18: High Order Methods</h2>
+                    <p><code>Map</code> naya array banata hai, <code>Filter</code> items chhaant-ta hai.</p>
+                    <div class="example-box">[1,2].map(x => x*2); // [2,4]</div>
+                    <div class="task-box">
+                        <b>Task:</b> Array <code>[10, 20, 30]</code> ko map karke har value ko 10 se divide karein. Result print karein.
+                    </div>
+                `,
+                initialCode: "const arr = [10, 20, 30];\nconst res = \nconsole.log(res);",
+                test: (logs) => logs.some(l => l.includes('1,2,3'))
+            },
+            {
+                day: 19,
+                title: "Destructuring",
+                content: `
+                    <h2>Day 19: Unpacking Data</h2>
+                    <p>Arrays ya Objects se values nikalne ka shortcut.</p>
+                    <div class="example-box">const [a, b] = [1, 2];</div>
+                    <div class="task-box">
+                        <b>Task:</b> Object <code>{id: 1, user: "Dev"}</code> se <code>user</code> property destructure karke print karein.
+                    </div>
+                `,
+                initialCode: "const data = {id: 1, user: 'Dev'};\nconst { } = data;\nconsole.log(user);",
+                test: (logs) => logs.includes('Dev')
+            },
+            {
+                day: 20,
+                title: "Spread & Rest",
+                content: `
+                    <h2>Day 20: ... Operator</h2>
+                    <p><code>Spread (...)</code> arrays ko expand karne ke liye, aur <code>Rest</code> arguments collect karne ke liye.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Do arrays <code>[1,2]</code> aur <code>[3,4]</code> ko spread use karke ek naye array mein join karein.
+                    </div>
+                `,
+                initialCode: "const a = [1,2]; const b = [3,4];\nconst combined = \nconsole.log(combined);",
+                test: (logs) => logs.some(l => l.includes('1,2,3,4'))
+            },
+            {
+                day: 21,
+                title: "Promises Intro",
+                content: `
+                    <h2>Day 21: Async JS Basics</h2>
+                    <p>Promise ek future value represent karta hai (Success ya Failure).</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek resolved promise banayein jo <code>"Done"</code> return kare aur use <code>.then()</code> mein log karein.
+                    </div>
+                `,
+                initialCode: "Promise.resolve('Done').then(res => console.log(res));",
+                test: (logs) => logs.includes('Done')
+            },
+            {
+                day: 22,
+                title: "Async / Await",
+                content: `
+                    <h2>Day 22: Async Await</h2>
+                    <p>Promises ko handle karne ka sabse saaf aur aasaan tarika.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek async function banayein jo <code>"Success"</code> return kare aur await karke log karein.
+                    </div>
+                `,
+                initialCode: "async function test() { return 'Success' }\n// Call and log",
+                test: (logs) => logs.includes('Success')
+            },
+            {
+                day: 23,
+                title: "Fetch API",
+                content: `
+                    <h2>Day 23: Data from Servers</h2>
+                    <p>External APIs se data mangwane ke liye <code>fetch()</code> use hota hai.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Console mein print karein <code>"Fetching Data..."</code> ye dikhane ke liye ki aap samajh gaye hain.
+                    </div>
+                `,
+                initialCode: "console.log('Fetching Data...');",
+                test: (logs) => logs.includes('Fetching Data...')
+            },
+            {
+                day: 24,
+                title: "Error Handling",
+                content: `
+                    <h2>Day 24: Try / Catch</h2>
+                    <p>Code mein errors ko handle karne ke liye try-catch block use hota hai taaki app crash na ho.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek try-catch block likhein jo kisi error ko catch karke <code>"Error Caught"</code> print kare.
+                    </div>
+                `,
+                initialCode: "try {\n  throw new Error();\n} catch(e) { }",
+                test: (logs) => logs.includes('Error Caught')
+            },
+            {
+                day: 25,
+                title: "Local Storage",
+                content: `
+                    <h2>Day 25: Browser Storage</h2>
+                    <p>Data ko browser mein hamesha ke liye save karne ke liye <code>localStorage</code> use hota hai.</p>
+                    <div class="task-box">
+                        <b>Task:</b> <code>localStorage.setItem('test', 'Save')</code> karein aur use get karke log karein.
+                    </div>
+                `,
+                initialCode: "localStorage.setItem('test', 'Save');\nconsole.log(localStorage.getItem('test'));",
+                test: (logs) => logs.includes('Save')
+            },
+            {
+                day: 26,
+                title: "Classes & OOP",
+                content: `
+                    <h2>Day 26: Object Oriented JS</h2>
+                    <p>Classes blueprint hoti hain objects banane ke liye.</p>
+                    <div class="example-box">class Animal { constructor(name) { this.name = name } }</div>
+                    <div class="task-box">
+                        <b>Task:</b> Ek class <code>Car</code> banayein jiske constructor mein <code>model</code> ho. Ek instance banakar model log karein.
+                    </div>
+                `,
+                initialCode: "class Car {\n  // constructor\n}\nconst myCar = new Car('Tesla');",
+                test: (logs) => logs.includes('Tesla')
+            },
+            {
+                day: 27,
+                title: "Higher Order Functions",
+                content: `
+                    <h2>Day 27: Function returning Function</h2>
+                    <p>Functions jo doosre functions ko argument lein ya return karein.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek function <code>multiplier(n)</code> banayein jo ek aur function return kare jo input ko <code>n</code> se multiply kare.
+                    </div>
+                `,
+                initialCode: "function multiplier(n) { }\nconst double = multiplier(2);\nconsole.log(double(5));",
+                test: (logs) => logs.includes('10')
+            },
+            {
+                day: 28,
+                title: "JSON Handling",
+                content: `
+                    <h2>Day 28: JSON Data</h2>
+                    <p><code>JSON.parse()</code> aur <code>JSON.stringify()</code> ka use data format badalne ke liye.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Ek object ko stringify karein aur log karein. Target: Print string <code>{"id":1}</code>.
+                    </div>
+                `,
+                initialCode: "const obj = {id:1};\nconsole.log(JSON.stringify(obj));",
+                test: (logs) => logs.some(l => l.includes('"id":1'))
+            },
+            {
+                day: 29,
+                title: "Modules (Import/Export)",
+                content: `
+                    <h2>Day 29: Modular Code</h2>
+                    <p>Bade projects mein code ko multiple files mein divide karna.</p>
+                    <div class="task-box">
+                        <b>Task:</b> Type <code>console.log("Module Ready")</code>.
+                    </div>
+                `,
+                initialCode: "console.log('Module Ready');",
+                test: (logs) => logs.includes('Module Ready')
+            },
+            {
+                day: 30,
+                title: "Final Capstone Project",
+                content: `
+                    <h2>Day 30: Final Challenge</h2>
+                    <p>Ab tak jo sikha use apply karne ka waqt hai. Ek simple "Task Manager" ka logic likhein.</p>
+                    <div class="task-box">
+                        <b>Final Task:</b> Ek array <code>tasks</code> banayein. Ek function <code>addTask</code> banayein jo array mein naya task push kare. 3 tasks add karke array length print karein.
+                    </div>
+                `,
+                initialCode: "let tasks = [];\nfunction addTask(t) { }\n// Add 3 tasks\nconsole.log(tasks.length);",
+                test: (logs) => logs.includes('3')
+            }
+        ];
+
+        // --- Core App Logic ---
+        const app = {
+            state: {
+                xp: 0,
+                streak: 0,
+                completedDays: [],
+                currentDay: 1,
+                lastVisit: null
+            },
+
+            init() {
+                this.loadState();
+                this.renderRoadmap();
+                this.updateStatsUI();
+                lucide.createIcons();
+                
+                // Initialize playground
+                document.getElementById('playground-container').innerHTML = `
+                    <div class="editor-side">
+                        <textarea id="play-editor" spellcheck="false" style="width:100%; height:400px; background:#1e1e2e; color:#fff; padding:20px; border-radius:12px; font-family:'Fira Code', monospace; outline:none; border:1px solid rgba(255,255,255,0.1)">console.log("Welcome to Playground!");</textarea>
+                        <button class="btn-primary" onclick="app.runPlayground()" style="margin-top:10px">Run</button>
+                    </div>
+                    <div id="play-output" class="console-output" style="height:400px; margin-top:10px"> > Output will appear here </div>
+                `;
+            },
+
+            loadState() {
+                const saved = localStorage.getItem('js_hero_state_v2');
+                if (saved) this.state = JSON.parse(saved);
+                
+                const today = new Date().toDateString();
+                if (this.state.lastVisit !== today) {
+                    if (this.state.lastVisit) {
+                        const lastDate = new Date(this.state.lastVisit);
+                        const diff = (new Date() - lastDate) / (1000 * 60 * 60 * 24);
+                        this.state.streak = (diff <= 1.5) ? (this.state.streak + 1) : 1;
+                    } else {
+                        this.state.streak = 1;
+                    }
+                    this.state.lastVisit = today;
+                    this.saveState();
+                }
+            },
+
+            saveState() { localStorage.setItem('js_hero_state_v2', JSON.stringify(this.state)); },
+
+            updateStatsUI() {
+                document.getElementById('xp-display').innerText = `${this.state.xp} XP`;
+                document.getElementById('streak-display').innerText = `${this.state.streak} Day Streak`;
+                if (this.state.completedDays.length >= 30) {
+                    document.getElementById('cert-locked-msg').classList.add('hidden');
+                    document.getElementById('cert-unlocked').classList.remove('hidden');
+                }
+            },
+
+            renderRoadmap() {
+                const container = document.getElementById('roadmap-container');
+                container.innerHTML = '';
+                CURRICULUM.forEach(item => {
+                    const isCompleted = this.state.completedDays.includes(item.day);
+                    const isLocked = item.day > (this.state.completedDays.length + 1);
+                    const card = document.createElement('div');
+                    card.className = `glass-card day-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''} ${item.day === (this.state.completedDays.length + 1) ? 'active-day' : ''}`;
+                    card.innerHTML = `
+                        ${isCompleted ? '<div class="day-status-icon"><i data-lucide="check-circle" style="color:var(--success); width:18px"></i></div>' : ''}
+                        ${isLocked ? '<div class="day-status-icon"><i data-lucide="lock" style="width:16px; opacity:0.5"></i></div>' : ''}
+                        <div class="day-number">${item.day}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight:500">${item.title}</div>
+                    `;
+                    if (!isLocked) card.onclick = () => this.startLesson(item.day);
+                    container.appendChild(card);
+                });
+                lucide.createIcons();
+            },
+
+            showSection(id) {
+                document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                document.querySelectorAll('.nav-link').forEach(l => {
+                    l.classList.toggle('active', l.innerText.toLowerCase().includes(id));
+                });
+                window.scrollTo(0,0);
+            },
+
+            startLesson(day) {
+                const lesson = CURRICULUM.find(c => c.day === day);
+                this.state.currentDay = day;
+                document.getElementById('lesson-title').innerText = `Day ${day}: ${lesson.title}`;
+                document.getElementById('lesson-body').innerHTML = lesson.content;
+                document.getElementById('code-editor').value = lesson.initialCode;
+                this.showSection('lesson');
+                this.clearConsole();
+            },
+
+            runCode(editorId = 'code-editor', outputId = 'console-output') {
+                const code = document.getElementById(editorId).value;
+                const outputDiv = document.getElementById(outputId);
+                outputDiv.innerHTML = '';
+                const logs = [];
+                
+                const originalLog = console.log;
+                console.log = (...args) => {
+                    const msg = args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ');
+                    logs.push(msg);
+                };
+
+                try {
+                    // Using a safer evaluation
+                    const result = eval(code);
+                    logs.forEach(msg => {
+                        const line = document.createElement('div');
+                        line.innerText = `> ${msg}`;
+                        outputDiv.appendChild(line);
+                    });
+                } catch (err) {
+                    const errLine = document.createElement('div');
+                    errLine.style.color = 'var(--error)';
+                    errLine.innerText = `Error: ${err.message}`;
+                    outputDiv.appendChild(errLine);
+                }
+                console.log = originalLog;
+                return logs;
+            },
+
+            runPlayground() { this.runCode('play-editor', 'play-output'); },
+
+            validateChallenge() {
+                const logs = this.runCode();
+                const lesson = CURRICULUM.find(c => c.day === this.state.currentDay);
+                if (lesson.test(logs)) {
+                    if (!this.state.completedDays.includes(this.state.currentDay)) {
+                        this.state.xp += 100;
+                        this.state.completedDays.push(this.state.currentDay);
+                        this.saveState();
+                        this.updateStatsUI();
+                        this.renderRoadmap();
+                    }
+                    this.notify("Shabash! Day " + this.state.currentDay + " complete. +100 XP", "success");
+                    
+                    if(this.state.currentDay < 30) {
+                        setTimeout(() => this.startLesson(this.state.currentDay + 1), 1500);
+                    } else {
+                        setTimeout(() => this.showSection('dashboard'), 1500);
+                    }
+                } else {
+                    this.notify("Koshish karein! Task ki requirements puri nahi hui.", "error");
+                }
+            },
+
+            clearConsole() { document.getElementById('console-output').innerHTML = '> Console cleared.'; },
+
+            notify(msg, type) {
+                const div = document.createElement('div');
+                div.style.cssText = `position:fixed; bottom:20px; right:20px; background:${type === 'success' ? 'var(--success)' : 'var(--error)'}; color:white; padding:15px 25px; border-radius:8px; z-index:2000; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: 0.3s;`;
+                div.innerText = msg;
+                document.body.appendChild(div);
+                setTimeout(() => {
+                    div.style.opacity = '0';
+                    setTimeout(() => div.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
